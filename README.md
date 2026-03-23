@@ -1,5 +1,3 @@
-# OT-GSA Fairness Audit
-
 Optimal Transport Global Sensitivity Analysis (OT-GSA) applied to two algorithmic decision systems: the **COMPAS recidivism risk score** and the **CMS Hospital Readmissions Reduction Program (HRRP)** penalty algorithm.
 
 ---
