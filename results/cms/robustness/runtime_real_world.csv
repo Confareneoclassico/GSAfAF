@@ -1,0 +1,2 @@
+n_rows,n_features,n_strata,M,load_seconds,compute_seconds,total_seconds,ms_per_stratum
+26824,11,4,25,0.278289792004216,0.02641508399392478,0.3047048759981408,6.603770998481195

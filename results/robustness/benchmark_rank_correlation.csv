@@ -1,0 +1,5 @@
+Group,Error_Type,N,Spearman_OT_vs_SHAP,Spearman_OT_vs_Sobol,Spearman_SHAP_vs_Sobol,Top_feature_OT,Top_feature_SHAP,Top_feature_Sobol,All_three_agree_on_top
+African-American,FPR,1514,0.48571428571428577,0.4285714285714286,0.942857142857143,priors_count,priors_count,priors_count,True
+African-American,FNR,1661,0.6571428571428573,0.4285714285714286,0.7714285714285715,priors_count,priors_count,priors_count,True
+Caucasian,FPR,1281,0.8285714285714287,0.942857142857143,0.942857142857143,age,age,age,True
+Caucasian,FNR,822,0.8285714285714287,0.8285714285714287,1.0,age,age,age,True

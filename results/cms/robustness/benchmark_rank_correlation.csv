@@ -1,0 +1,5 @@
+Era,Group,Error_Type,N,Spearman_OT_vs_SHAP,Spearman_OT_vs_Sobol,Spearman_SHAP_vs_Sobol,Top_feature_OT,Top_feature_SHAP,Top_feature_Sobol,All_three_agree_on_top
+Pre-Cures,High-Penalty,FPR,3106,0.9269406392694064,0.7908234046644849,0.9195620984470755,Volume_Log,Volume_Log,Volume_Log,True
+Pre-Cures,High-Penalty,FNR,4011,0.9452054794520549,0.6255707762557078,0.7351598173515982,Volume_Log,Volume_Log,Medicaid_Expansion_State,False
+Post-Cures,High-Penalty,FPR,3216,0.8727272727272729,0.7454545454545456,0.7181818181818183,Volume_Log,Prior_ERR,Prior_ERR,False
+Post-Cures,High-Penalty,FNR,3071,0.8636363636363636,0.8363636363636365,0.9545454545454546,Volume_Log,Prior_ERR,Prior_ERR,False

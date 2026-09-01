@@ -1,17 +1,11 @@
-# Core analysis
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-seaborn>=0.12
-scipy>=1.11
+# Core pipeline
+numpy
+pandas
+scipy
+matplotlib
+seaborn
 
-# Machine learning (validation)
-scikit-learn>=1.3
-
-# Validation — optional (install what you need)
-# pip install SALib          # Sobol + Borgonovo delta
-# pip install openturns      # Shapley effects + HSIC
-# pip install shap           # SHAP values (pass --shap flag)
-SALib>=1.4; extra == "validation"
-openturns>=1.21; extra == "validation"
-shap>=0.43; extra == "validation"
+# Needed only for the benchmark and calibration checks
+scikit-learn
+shap
+SALib

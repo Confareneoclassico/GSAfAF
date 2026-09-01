@@ -1,0 +1,5 @@
+Scenario,Description,N_Features,Avg_Temporal_Var_Reduction_%,Mean_OT_Change_%,Max_OT_Change_%
+Remove_Region,Remove Region (most temporally fragile proxy),10,-6.073640069161913,3.8095615603764768,0.0
+Remove_All_Proxies,Remove all socioeconomic proxies,8,-25.640224560430582,21.04029028673985,0.0
+Remove_Volatile,Remove Prior_ERR (feedback loop),10,49.85980598304769,-5.038562591174315,0.0
+Stabilize_Prior_ERR,Replace Prior_ERR with 3-year rolling average,11,0.0,0.0,0.0

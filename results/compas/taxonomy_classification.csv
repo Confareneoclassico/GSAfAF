@@ -1,0 +1,13 @@
+Feature,Error_Type,Pattern,Max_OT_Index,Min_OT_Index,Asymmetry,Interpretation,Intervention
+age,FPR,asymmetric_reliability,0.40018005060829537,0.19663000627076338,0.203550044337532,Differential reliability; unfair treatment,Group-specific calibration or redesign
+age,FNR,asymmetric_reliability,0.3096186136572475,0.1470087348172203,0.16260987884002723,Differential reliability; unfair treatment,Group-specific calibration or redesign
+priors_count,FPR,structural_amplification,0.246948522345693,0.1824780028864825,0.0644705194592105,Systemic bias encoded through proxy features,"Reweight, add counterbalancing factors, or remove"
+priors_count,FNR,structural_amplification,0.33855449571102675,0.27449219804228103,0.06406229766874572,Systemic bias encoded through proxy features,"Reweight, add counterbalancing factors, or remove"
+juv_fel_count,FPR,low_sensitivity,0.05864228245561021,0.017652811513990445,0.04098947094161977,,
+juv_fel_count,FNR,low_sensitivity,0.09221760160469746,0.025996681466408635,0.06622092013828881,,
+juv_misd_count,FPR,low_sensitivity,0.0778185543705959,0.01842425746622933,0.05939429690436657,,
+juv_misd_count,FNR,low_sensitivity,0.13221404394734104,0.06643892026761455,0.06577512367972649,,
+juv_other_count,FPR,low_sensitivity,0.06627873465062939,0.039582089668439215,0.026696644982190175,,
+juv_other_count,FNR,low_sensitivity,0.13107667485299856,0.10323576975367414,0.027840905099324423,,
+c_days_from_compas,FPR,low_sensitivity,0.03907759192062925,0.020578985815586204,0.018498606105043044,,
+c_days_from_compas,FNR,low_sensitivity,0.027619811015488393,0.024022586954313814,0.003597224061174579,,

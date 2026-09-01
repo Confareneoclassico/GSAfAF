@@ -1,115 +1,72 @@
-# Data Dictionary
-
-## CMS HRRP Dataset (`data/cms/cms_hrrp_final_prepared.csv`)
+# Data Dictionary — CMS HRRP (`results/cms/cms_hrrp_final_prepared.csv`)
 
 ### Overview
-- **Source**: Centers for Medicare & Medicaid Services (CMS)
-- **Program**: Hospital Readmissions Reduction Program (HRRP)
-- **Scope**: U.S. acute care hospitals, FY 2018-2025
-- **Size**: 27,086 hospital-year observations from 3,205 unique hospitals
-- **Purpose**: Longitudinal analysis of readmission penalty algorithm temporal stability
-- **License**: Public domain (U.S. government data)
-- **Citation**: CMS. Hospital Readmissions Reduction Program. Retrieved from https://data.cms.gov
+- **Source**: Centers for Medicare & Medicaid Services — Hospital Readmissions
+  Reduction Program (HRRP) vintages and Hospital General Information (HGI)
+- **Scope**: U.S. acute-care hospitals, fiscal years 2016–2023 (download years 2018–2025)
+- **Unit of analysis**: one record per hospital, condition, and policy era
+  (about 26,800 records; roughly 3,200 hospitals)
+- **Purpose**: longitudinal audit of the penalty algorithm's error-generating
+  process across the 21st Century Cures Act transition
+- **License**: public domain (U.S. government data)
+- **Citation**: CMS, https://data.cms.gov/provider-data/topics/hospitals
 
-### Policy Eras
+### Policy eras
 
-| Era | Fiscal Years | N | Description |
-|-----|--------------|---|-------------|
-| **Pre-Cures** | 2018 | 14,591 | Baseline before 21st Century Cures Act |
-| **Post-Cures** | 2019 | 253 | Implementation period (peer-group stratification) |
-| **COVID-Transition** | 2020 | 54 | Pandemic onset with emergency waivers |
-| **COVID-Recovery** | 2021-2025 | 12,188 | Post-pandemic stabilization |
+| Era | Fiscal years | High-Penalty FPR stratum | High-Penalty FNR stratum |
+|---|---|---|---|
+| Pre-Cures | 2016–2017 | 3,106 | 4,011 |
+| Post-Cures | 2018–2023 (incl. COVID-19 window) | 3,216 | 3,071 |
 
-### Variables
+Only the High-Penalty group carries error variance; Low-Penalty records are
+retained in the file but are not audited (ceiling effect, paper Section 3.3).
 
-| Variable | Type | Range/Values | Description | Missing | Imputation |
-|----------|------|--------------|-------------|---------|------------|
-| **Facility ID** | string | - | CMS Certification Number (CCN) | 0 | - |
-| **Fiscal_Year** | int | 2018-2025 | Federal fiscal year | 0 | - |
-| **Hospital_Group** | categorical | High-Penalty, Low-Penalty | Penalty status | 0 | - |
-| **True_High_Risk** | binary | 0, 1 | Actual elevated readmission risk | 0 | - |
-| **Is_FP** | binary | 0, 1 | False positive (penalty without risk) | 0 | - |
-| **Is_FN** | binary | 0, 1 | False negative (risk without penalty) | 0 | - |
-| **Era** | categorical | Pre-Cures, Post-Cures, COVID-Transition, COVID-Recovery | Policy era | 0 | - |
+### Identifiers and outcomes
 
-### Feature Variables
+| Variable | Type | Values | Description |
+|---|---|---|---|
+| `Facility ID` | string | zero-padded CCN | CMS Certification Number (normalised before merging) |
+| `Measure Name` | categorical | 6 conditions | Harmonised across vintages (underscore form) |
+| `Fiscal_Year` | int | 2016–2023 | Federal fiscal year of the vintage |
+| `Era` | categorical | Pre-Cures, Post-Cures | Policy era |
+| `ERR` | continuous | | Excess readmission ratio |
+| `Hospital_Group` | categorical | High-Penalty, Low-Penalty | Penalty status |
+| `True_High_Risk` | binary | 0, 1 | Elevated readmission risk (ground truth) |
+| `Is_FP`, `Is_FN` | binary | 0, 1 | False positive / false negative indicators |
 
-#### Stable Features (Infrastructure)
-| Variable | Type | Range | Description | Missing | Imputation |
-|----------|------|-------|-------------|---------|------------|
-| **Hospital_Type_Numeric** | categorical | 1-8 | Facility type (acute care, critical access, etc.) | 0 | - |
-| **Ownership_Numeric** | categorical | 1-5 | Ownership (non-profit, proprietary, government) | 0 | - |
-| **Has_Emergency** | binary | 0, 1 | Emergency department presence | 0 | - |
+### Features (column order used throughout the code)
 
-#### Moderate Features (Quality/Complexity)
-| Variable | Type | Range | Description | Missing | Imputation |
-|----------|------|-------|-------------|---------|------------|
-| **Quality_Rating** | ordinal | 1-5 | CMS Overall Hospital Quality Star Rating | ~10% | Forward-fill |
-| **Uses_EHR** | binary | 0, 1 | Meaningful use of electronic health records | ~5% | 0 (assume no) |
-| **Volume_Log** | continuous | 0-15 | log(1 + patient discharge volume) | 6,905 | Median |
+| Variable | Category | Type | Description | Missing handling |
+|---|---|---|---|---|
+| `Hospital_Type_Numeric` | Stable | categorical | Facility type | constant within High-Penalty group (zero-variance feature) |
+| `Ownership_Numeric` | Stable | categorical | Ownership type | from most recent HGI record |
+| `Has_Emergency` | Stable | binary | Emergency department present | from most recent HGI record |
+| `Quality_Rating` | Moderate | ordinal 1–5 | CMS overall star rating | from most recent HGI record |
+| `Uses_EHR` | Moderate | binary | EHR meaningful use | not reported in recent HGI vintages; near-constant (≈3% positive) |
+| `Volume_Log` | Moderate | continuous | log(1 + discharges) | suppressed counts median-filled (flagged by `Discharges_Suppressed`) |
+| `Discharges_Suppressed` | Moderate | binary | Discharge count suppressed by CMS | — |
+| `Prior_ERR` | Volatile | continuous | Same hospital–condition ERR in the previous distinct fiscal year | no prior exists for Pre-Cures rows (median-filled, hence constant there by construction) |
+| `High_Poverty_State` | Proxy | binary | State poverty rate > 15% (ACS 2018–2022) | — |
+| `Medicaid_Expansion_State` | Proxy | binary | ACA Medicaid expansion state | — |
+| `Region` | Proxy | categorical 1–3 | 1 = Northeast, 2 = Mixed, 3 = South/Rural | — |
 
-#### Volatile Features (Feedback Loop)
-| Variable | Type | Range | Description | Missing | Imputation |
-|----------|------|-------|-------------|---------|------------|
-| **Prior_ERR** | continuous | 0-3 | Lagged Excess Readmission Ratio (prior FY) | ~8% | Median ERR |
+Records whose HGI match failed (about 0.2%) are excluded.
 
-#### Proxy Features (Socioeconomic)
-| Variable | Type | Range | Description | Missing | Imputation |
-|----------|------|-------|-------------|---------|------------|
-| **High_Poverty_State** | binary | 0, 1 | State poverty rate >15% (ACS 2018-2022) | 0 | - |
-| **Medicaid_Expansion_State** | binary | 0, 1 | State adopted ACA Medicaid expansion | 0 | - |
-| **Region** | categorical | 1-3 | Geographic region (1=Northeast, 2=Mixed, 3=South/Rural) | 0 | - |
+### Preparation pipeline (`src/cms_prepare.py`)
+Stage A: HGI vintages combined, facility identifiers normalised, most recent
+record per hospital retained and asserted unique. Stage B: HRRP vintages
+harmonised, measure names unified, most recent fiscal year kept per
+hospital–condition within each era (two-snapshot design), penalty groups and
+error indicators derived. Stage C: left merge on the normalised identifier
+with fan-out guards, feature engineering, save.
 
-### Feature Categories for Taxonomy
+### Correction record (August 2026)
+An earlier pipeline version left facility identifiers unnormalised before
+the HGI deduplication, so two conflicting HGI records per hospital survived
+to the merge and duplicated most units; `Prior_ERR`, computed by a row shift
+on that frame, inherited each unit's own ERR for half the sample. The current
+pipeline corrects both; the diagnostic and corrected sensitivity analysis are
+in `src/cms_duplication_diagnostic.py`.
 
-| Feature | Category | Justification |
-|---------|----------|---------------|
-| `Prior_ERR` | **Volatile** | Feedback loop: past penalties predict current risk |
-| `Region` | **Proxy** | Encodes unmeasured socioeconomic/infrastructure differences |
-| `High_Poverty_State` | **Proxy** | Direct socioeconomic indicator |
-| `Medicaid_Expansion_State` | **Proxy** | Policy indicator correlated with patient mix |
-| `Hospital_Type_Numeric` | **Stable** | Infrastructural capacity (slow-changing) |
-| `Ownership_Numeric` | **Moderate** | Stable but influences resource availability |
-| `Quality_Rating` | **Moderate** | Measured quality; subject to gaming |
-| `Volume_Log` | **Moderate** | Patient volume; relatively stable |
-| `Uses_EHR` | **Moderate** | Technology adoption |
-| `Has_Emergency` | **Stable** | Infrastructural feature |
-
-### Data Merge Details
-
-- **Primary source**: HRRP penalty data (readmission metrics, ERR, penalty status)
-- **Secondary source**: Hospital General Information (characteristics, ownership)
-- **Merge key**: Facility ID (CMS Certification Number)
-- **Match rate**: 99.4% (26,915 / 27,086 records)
-- **Unmatched records**: Excluded from analysis
-
-### Temporal Coverage Notes
-
-- **Pre-Cures**: Large sample (n=14,591) - reliable baseline
-- **Post-Cures**: Small sample (n=253) - implementation shock, statistical instability
-- **COVID-Transition**: Tiny sample (n=54) - emergency period, excluded from main analysis
-- **COVID-Recovery**: Large sample (n=12,188) - post-stabilization period
-
-### Data Quality Considerations
-
-- **Selection bias**: Post-Cures sample (n=253) likely represents early adopters
-- **Measurement shock**: 21st Century Cures Act fundamentally changed evaluation methodology
-- **COVID impact**: FY 2020-2021 affected by pandemic waivers and patient mix changes
-- **Feedback loops**: `Prior_ERR` creates path dependency in penalty assessment
-- **Geographic clustering**: Region effects confound with state-level policies
-
-### Variable Transformations
-
-- **Volume_Log**: `log(1 + Discharges)` to normalize right-skewed distribution
-- **ERR imputation**: Missing `Prior_ERR` filled with median ERR to maintain sample size
-- **Quality_Rating imputation**: Forward-filled assuming rating persists year-to-year
-
----
-
-## Usage in Paper
-
-### CMS (Table 3)
-Features: All 10 variables listed in Feature Variables section
-
-### Availability
-The dataset is included in the repository under permissive public domain licenses.
+### Usage in the paper
+Tables 8–9 and Figures 2–3 use all eleven features above.

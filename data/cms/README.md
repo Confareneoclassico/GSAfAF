@@ -1,17 +1,13 @@
 # CMS Hospital Readmissions Reduction Program Dataset
 
-Source: Centers for Medicare & Medicaid Services  
-Period: Fiscal Years 2016–2023 (download years 2018–2025)  
-Observations: ~27,000 hospital-year records  
-Hospitals: ~3,200 unique facilities  
+Source: Centers for Medicare & Medicaid Services (public domain)
+Period: fiscal years 2016–2023 (download years 2018–2025)
+Analysis records: about 26,800 hospital–condition–era snapshots from roughly
+3,200 hospitals (see `data_dictionary.md`)
 
-See `data_dictionary.md` for variable descriptions.
+## Files included
 
----
-
-## Files included in this repository
-
-These raw CMS HRRP CSVs are processed by `src/cms_loader.py`:
+Raw HRRP vintages, processed by `src/cms_prepare.py` (Stage B):
 
 | Download year | Filename | Fiscal year | Era |
 |---|---|---|---|
@@ -19,57 +15,57 @@ These raw CMS HRRP CSVs are processed by `src/cms_loader.py`:
 | 2019 | `HOSPITAL_QUARTERLY_QUALITYMEASURE_RRP_HOSPITAL.csv` | FY2017 | Pre-Cures |
 | 2020 | `9n3s-kdb3.csv` | FY2018 | Post-Cures |
 | 2021 | `FY_2021_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2019 | Post-Cures |
-| 2022 | `FY_2022_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2020 | COVID-Transition |
-| 2023 | `FY_2023_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2021 | COVID-Recovery |
-| 2024 | `FY_2024_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2022 | COVID-Recovery |
-| 2025 | `FY_2025_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2023 | COVID-Recovery |
+| 2022 | `FY_2022_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2020 | Post-Cures |
+| 2023 | `FY_2023_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2021 | Post-Cures |
+| 2024 | `FY_2024_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2022 | Post-Cures |
+| 2025 | `FY_2025_Hospital_Readmissions_Reduction_Program_Hospital.csv` | FY2023 | Post-Cures |
 
-Note: Each file uses a rolling 3-year measurement window. `cms_loader.py` resolves
-overlapping windows by retaining the most recent fiscal-year record per
-hospital–condition pair.
-
----
+Hospital General Information (HGI) files `2018_HGI.csv` … `2025_HGI.csv`
+(downloaded from https://data.cms.gov/provider-data/topics/hospitals) are
+included and processed by `src/cms_prepare.py` (Stage A); they are required
+for the structural, quality, and proxy features used in the paper.
 
 ## Policy eras
+
+Two eras are used. The Cures Act adoption (FY2018) is the substantive
+milestone; the pandemic window is folded into Post-Cures, since the narrow
+post-adoption vintages alone are too small for stable estimates.
 
 | Era | Fiscal years | Description |
 |---|---|---|
 | Pre-Cures | FY2016–FY2017 | Baseline penalty regime |
-| Post-Cures | FY2018–FY2019 | After 21st Century Cures Act (SES-stratified peer groups) |
-| COVID-Transition | FY2020 | Pandemic disruption |
-| COVID-Recovery | FY2021–FY2023 | Post-pandemic recovery period |
+| Post-Cures | FY2018–FY2023 | After the 21st Century Cures Act (SES-stratified peer groups), including the COVID-19 window |
 
----
+## Preparation notes
 
-## Optional: Hospital General Information (HGI) files
+- Measure names are harmonised across vintages (hyphen and underscore
+  variants of the same six conditions) before any deduplication.
+- Each vintage reports a rolling 3-year window; overlapping windows are
+  resolved by keeping the most recent fiscal-year record per
+  hospital–condition *within each era*, i.e. one Pre-Cures and one
+  Post-Cures snapshot per hospital–condition (the two-snapshot design).
+- HGI facility identifiers are normalised (zero-padded CCN) before the
+  most-recent-record deduplication, and the merge asserts one HGI record
+  per hospital and an unchanged row count (fan-out guards).
+- `Prior_ERR` is the same hospital–condition's excess readmission ratio in
+  the previous distinct fiscal year; Pre-Cures rows have no prior by
+  construction and are median-filled.
+- `Uses_EHR` is not reported in recent HGI vintages and is near-constant
+  under the most-recent-record rule.
 
-`src/cms_workflow.py` can optionally merge structural hospital features
-(type, ownership, quality rating, EHR adoption) from CMS Hospital General
-Information files. These are **not included** in this repository due to file
-size, but can be downloaded from CMS:
+## Generated files
 
-1. Go to https://data.cms.gov/provider-data/topics/hospitals
-2. Download "Hospital General Information" for each year 2018–2025
-3. Place the files in this directory (`data/cms/`)
-4. Add `merge_hgi_files.py` to `src/` (see `src/cms_workflow.py` for the
-   expected interface)
+- `data/cms/Hospital_General_Information_Combined.csv` — Stage A output
+- `data/cms/cms_hrrp_prepared.csv` — Stage B output (pre-merge; used by the
+  calibration check)
+- `results/cms/cms_hrrp_final_prepared.csv` — Stage C output; the dataset
+  every downstream CMS script consumes
 
-If HGI files are absent, the pipeline continues with HRRP-only features:
-`Prior_ERR`, `Volume_Log`, `Hospital_Group`, and era/condition metadata.
-
----
-
-## Generated files (not version-controlled)
-
-After running the pipeline:
-
-- `data/cms/cms_hrrp_prepared.csv`  — output of `src/cms_loader.py`
-- `results/cms/cms_hrrp_final_prepared.csv`  — output of `src/cms_workflow.py`
-- `results/cms/ot_indices_temporal.csv`, `temporal_summary.csv`, plots, etc.
-
----
+These are shipped for convenience and regenerate exactly from
+`python src/cms_prepare.py`.
 
 ## Citation
 
-Centers for Medicare & Medicaid Services. Hospital Readmissions Reduction Program.
+Centers for Medicare & Medicaid Services. Hospital Readmissions Reduction
+Program and Hospital General Information.
 https://data.cms.gov/provider-data/topics/hospitals

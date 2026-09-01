@@ -9,7 +9,6 @@ Outputs:
     - results/compas/ot_indices.csv
     - results/compas/taxonomy_classification.csv
     - results/compas/taxonomy_dashboard.png
-    - results/compas/counterfactual_comparison.png
 """
 
 import sys
@@ -175,7 +174,7 @@ def plot_taxonomy_dashboard(classification_df, output_path):
     colors = plt.cm.Set3(range(len(pattern_counts)))
     
     bars = ax1.barh(range(len(pattern_counts)), pattern_counts.values, 
-                    color=colors, alpha=0.8, edgecolors='black', linewidth=1.5)
+                    color=colors, alpha=0.8, edgecolor='black', linewidth=1.5)
     
     ax1.set_yticks(range(len(pattern_counts)))
     ax1.set_yticklabels([p.replace('_', ' ').title() for p in pattern_counts.index], 
@@ -198,7 +197,7 @@ def plot_taxonomy_dashboard(classification_df, output_path):
     colors_priority = plt.cm.Reds(np.linspace(0.4, 0.9, len(intervention_priority)))
     
     bars = ax2.bar(range(len(intervention_priority)), intervention_priority.values, 
-                   color=colors_priority, alpha=0.85, edgecolors='black', 
+                   color=colors_priority, alpha=0.85, edgecolor='black', 
                    linewidth=1.5, width=0.65)
     
     ax2.set_xticks(range(len(intervention_priority)))
