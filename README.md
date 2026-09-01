@@ -180,8 +180,6 @@ If you use this code, please cite:
 
 Archived release: [![DOI](https://zenodo.org/badge/1189606696.svg)](https://doi.org/10.5281/zenodo.22229567)
 
-https://zenodo.org/badge/1189606696.svg
-
 ## License
 
 MIT
