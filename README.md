@@ -178,7 +178,9 @@ If you use this code, please cite:
 
 > [Paper citation — to be added upon acceptance]
 
-Archived release: [Zenodo DOI — to be added at submission]
+Archived release: [![DOI](https://zenodo.org/badge/1189606696.svg)](https://doi.org/10.5281/zenodo.22229567)
+
+https://zenodo.org/badge/1189606696.svg
 
 ## License
 
